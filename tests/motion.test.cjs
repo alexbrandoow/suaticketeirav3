@@ -104,8 +104,8 @@ test('marquee recalculates distance on refresh, preserves progress and ignores t
   let refresh;
   let restored = false;
   const listeners = new Map();
-  const logoImage = { replaceWith() {} };
-  const logos = { querySelector: () => logoImage,
+  const logoImage = { replaceWith() {}, cloneNode: () => ({ setAttribute() {}, querySelectorAll: () => [], getBoundingClientRect: () => ({ width }) }) };
+  const logos = { querySelector: () => logoImage, contains: target => target === logoImage,
     addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) };
   const tween = {
     play() { paused = false; }, pause() { paused = true; }, kill() {},
@@ -139,6 +139,23 @@ test('marquee recalculates distance on refresh, preserves progress and ignores t
   listeners.get('pointerenter')({ pointerType: 'mouse' });
   assert.equal(paused, true);
   listeners.get('pointerleave')();
+  assert.equal(paused, false, 'leaving hover resumes the marquee');
+  listeners.get('pointerenter')({ pointerType: 'mouse' });
+  listeners.get('pointerdown')();
+  listeners.get('focusin')();
+  listeners.get('pointerleave')();
+  assert.equal(paused, false, 'click focus must not keep the marquee paused');
+  listeners.get('pointerenter')({ pointerType: 'mouse' });
+  document.hidden = true;
+  listeners.get('visibilitychange')();
+  document.hidden = false;
+  listeners.get('visibilitychange')();
+  assert.equal(paused, false, 'returning from a client tab clears stale hover');
+  listeners.get('keydown')({ key: 'Tab' });
+  listeners.get('focusin')();
+  assert.equal(paused, true, 'keyboard focus still pauses for accessibility');
+  listeners.get('focusout')({ relatedTarget: null });
+  assert.equal(paused, false, 'leaving keyboard focus resumes');
   document.hidden = true;
   listeners.get('visibilitychange')();
   assert.equal(paused, true);

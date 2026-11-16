@@ -63,8 +63,8 @@
     const blur = compact ? 6 : 10;
     const distance = compact ? 28 : 50;
     const midpoint = compact ? -3 : -5;
-    const stepDuration = compact ? .6 : .75;
-    const wordStagger = compact ? .06 : .08;
+    const stepDuration = compact ? .36 : .45;
+    const wordStagger = compact ? .036 : .048;
     const timeline = gsap.timeline({
       paused: options.paused ?? false,
       scrollTrigger: options.scrollTrigger
@@ -112,7 +112,7 @@
 
   const splitReveal = (element, options = {}) => {
     if (!element) return null;
-    if (!SplitText) return reveal(element, { ...options, y: options.y ?? 34 });
+    if (!SplitText) return reveal(element, { ...options, duration: options.duration ?? .46, y: options.y ?? 34 });
 
     addAccessibleText(element);
     const split = SplitText.create(element, {
@@ -152,7 +152,7 @@
     const timeline = gsap.timeline({ paused, defaults: { ease: 'power3.out' } });
     if (header) timeline.fromTo(header, { autoAlpha: 0, y: -15 }, { autoAlpha: 1, y: 0, duration: .7, clearProps: 'opacity,visibility,transform,willChange' }, 0);
     if (titleTween) timeline.add(titleTween.play(), .12);
-    else if (heading) timeline.from(heading, { autoAlpha: 0, y: 42, duration: 1, clearProps: 'opacity,visibility,transform,willChange' }, .12);
+    else if (heading) timeline.from(heading, { autoAlpha: 0, y: 42, duration: .6, clearProps: 'opacity,visibility,transform,willChange' }, .12);
     if (buttons.length) timeline.from(buttons, { autoAlpha: 0, y: 20, duration: .62, stagger: .1, clearProps: 'opacity,visibility,transform,willChange' }, .58);
     if (features.length) timeline.from(features, { autoAlpha: 0, y: 18, duration: .62, stagger: .08, clearProps: 'opacity,visibility,transform,willChange' }, .76);
     if (visual) timeline.from(visual, { autoAlpha: 0, scale: 1.04, duration: 1.15, clearProps: 'opacity,visibility,transform,willChange' }, .18);
@@ -176,24 +176,14 @@
     };
 
     const logos = one('.logos-marquee');
-    const logoImage = logos?.querySelector('img');
+    const logoImage = logos?.querySelector('.logos-set');
     if (logos && logoImage && !one('.logos-track', logos)) {
       const logoTrack = document.createElement('div');
       logoTrack.className = 'logos-track';
-      const createLogoSet = () => {
-        const logoSet = document.createElement('div');
-        logoSet.className = 'logos-set';
-        logoSet.setAttribute('aria-hidden', 'true');
-        Array.from({ length: 12 }, (_, index) => {
-          const item = document.createElement('span');
-          item.className = 'client-logo';
-          item.style.backgroundPosition = `${index * (100 / 11)}% center`;
-          logoSet.appendChild(item);
-        });
-        return logoSet;
-      };
-      const firstLogoSet = createLogoSet();
-      const secondLogoSet = createLogoSet();
+      const firstLogoSet = logoImage.cloneNode(true);
+      const secondLogoSet = logoImage.cloneNode(true);
+      secondLogoSet.setAttribute('aria-hidden', 'true');
+      secondLogoSet.querySelectorAll('a').forEach(link => link.tabIndex = -1);
       logoTrack.append(firstLogoSet, secondLogoSet);
       logoImage.replaceWith(logoTrack);
 
@@ -205,8 +195,10 @@
         paused: true
       });
       let hovered = false;
+      let focused = false;
+      let keyboardFocus = false;
       const syncLogos = () => {
-        if (!document.hidden && logoTrigger.isActive && !hovered) logoTween.play();
+        if (!document.hidden && logoTrigger.isActive && !hovered && !focused) logoTween.play();
         else logoTween.pause();
       };
       const pauseLogos = (event) => {
@@ -220,14 +212,35 @@
         logoTween.invalidate().duration(Math.max(24, firstLogoSet.getBoundingClientRect().width / 78)).progress(progress);
         syncLogos();
       };
+      // Mouse clicks leave focus on links after opening another tab.
+      // Only keyboard focus should hold the animation paused.
+      const keyboardLogos = (event) => {
+        if (event.key === 'Tab') keyboardFocus = true;
+      };
+      const pointerLogos = () => { keyboardFocus = false; focused = false; syncLogos(); };
+      const focusLogos = () => { focused = keyboardFocus; syncLogos(); };
+      const blurLogos = (event) => { focused = keyboardFocus && logos.contains(event.relatedTarget); syncLogos(); };
+      const visibilityLogos = () => {
+        // A tab switch can swallow pointerleave; discard stale hover state.
+        hovered = false;
+        syncLogos();
+      };
+      document.addEventListener('keydown', keyboardLogos);
+      document.addEventListener('pointerdown', pointerLogos);
+      logos.addEventListener('focusin', focusLogos);
+      logos.addEventListener('focusout', blurLogos);
       logos.addEventListener('pointerenter', pauseLogos);
       logos.addEventListener('pointerleave', resumeLogos);
       const logoTrigger = playWhileVisible(logos, logoTween);
-      document.addEventListener('visibilitychange', syncLogos);
+      document.addEventListener('visibilitychange', visibilityLogos);
       ScrollTrigger.addEventListener('refresh', refreshLogos);
       cleanups.push(() => {
-        document.removeEventListener('visibilitychange', syncLogos);
+        document.removeEventListener('visibilitychange', visibilityLogos);
+        document.removeEventListener('keydown', keyboardLogos);
+        document.removeEventListener('pointerdown', pointerLogos);
         ScrollTrigger.removeEventListener('refresh', refreshLogos);
+        logos.removeEventListener('focusin', focusLogos);
+        logos.removeEventListener('focusout', blurLogos);
         logos.removeEventListener('pointerenter', pauseLogos);
         logos.removeEventListener('pointerleave', resumeLogos);
         logoTween.kill();

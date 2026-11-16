@@ -71,16 +71,44 @@ function mediaFixture({ blocked = false, mobile = false } = {}) {
   };
   const source = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
   const block = source.slice(source.indexOf('  const videoSection ='), source.indexOf('  const faqItems ='));
-  vm.runInNewContext(block, { document, window, IntersectionObserver: class {
+  let frameId = 0;
+  const frames = new Map();
+  vm.runInNewContext(block, { document, window,
+    requestAnimationFrame: callback => { frames.set(++frameId, callback); return frameId; },
+    cancelAnimationFrame: id => frames.delete(id),
+    IntersectionObserver: class {
     constructor(callback) { observe = callback; }
     observe() {}
     disconnect() {}
   } });
-  return { video, section, document, window, queries,
+  return { video, section, document, window, queries, frames,
+    flushFrames: () => { const pending = [...frames.values()]; frames.clear(); pending.forEach(callback => callback()); },
     visible: (ratio = .8) => observe([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]),
     control: name => section.querySelector(name)
   };
 }
+
+test('video hover coalesces pointer bursts and cancels stale frames on exit', () => {
+  const f = mediaFixture();
+  let measurements = 0;
+  f.section.getBoundingClientRect = () => { measurements++; return { bottom: 600 }; };
+  for (const clientY of [100, 200, 550]) f.section.emit('pointermove', { clientY, pointerType: 'mouse' });
+  assert.equal(f.frames.size, 1);
+  assert.equal(measurements, 0);
+  f.flushFrames();
+  assert.equal(measurements, 1);
+  assert.equal(f.section.classList.contains('is-controls-hovered'), true);
+  f.section.emit('pointermove', { clientY: 100, pointerType: 'mouse' });
+  f.section.emit('pointerleave');
+  f.flushFrames();
+  assert.equal(measurements, 1);
+  assert.equal(f.section.classList.contains('is-controls-hovered'), false);
+  f.section.emit('pointermove', { clientY: 550, pointerType: 'touch' });
+  assert.equal(f.frames.size, 0);
+  f.section.emit('pointermove', { clientY: 550, pointerType: 'mouse' });
+  f.window.emit('pagehide');
+  assert.equal(f.frames.size, 0);
+});
 
 test('mobile portrait starts the correct video with sound and supports mute through its icon', async () => {
   const f = mediaFixture({ mobile: true });

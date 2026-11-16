@@ -109,7 +109,7 @@ button,a,input,textarea,select{touch-action:manipulation}
 .process-grid{height:100%;display:grid;grid-template-columns:47.62% 52.38%;align-items:center}
 .process-copy{display:flex;flex-direction:column;align-items:flex-start;gap:41px}
 .process-copy .eyebrow{width:130px;min-width:130px;min-height:27px;height:27px;padding:0 24px;font-size:12.55px;font-weight:700}
-.process-copy h2{margin:0;font-size:72px;line-height:1.1214;letter-spacing:-3.4px;font-weight:700;white-space:nowrap}
+.process-copy h2{margin:0;font-size:72px;line-height:1.1214;letter-spacing:-3.4px;font-weight:700;white-space:normal}
 .process-copy h2 em{font-style:normal;color:var(--orange-bright)}
 .process-copy p{margin:0;max-width:685px;font-size:21.34px;line-height:1.03}
 .process-carousel{width:100%;height:637px;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -132,14 +132,14 @@ button,a,input,textarea,select{touch-action:manipulation}
 .process-dot{width:56px;height:5px;padding:0;border:0;border-radius:999px;background:#686868;cursor:pointer}
 .process-dot.is-active{background:var(--orange)}
 
-.solutions{height:1080px;padding-top:158px;position:relative;overflow:hidden;background:#090a0c}
+.solutions{height:auto;padding:clamp(90px,8.23vw,158px) 0 90px;position:relative;overflow:hidden;background:#090a0c}
 .dot-field{position:relative;width:100%;height:100%;overflow:hidden}
 .dot-field__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .solutions-dot-field{position:absolute;z-index:0;inset:0;pointer-events:none;contain:strict}
 .solutions-heading,.solutions-grid{position:relative;z-index:2}
 .solutions-heading .eyebrow{min-height:min(37px,1.927vw);height:min(37px,1.927vw);padding-inline:min(56.5px,2.943vw);font-size:min(16.44px,.856vw);font-weight:300}
 .solutions-heading h2{width:min(1190px,61.979vw);max-width:none;margin-top:min(20px,1.042vw);font-size:min(72.04px,3.752vw);line-height:.907;letter-spacing:0;font-weight:700}
-.solutions-grid{width:min(1189.542px,calc(100% - 48px));margin-top:50px;display:grid;grid-template-columns:repeat(12,1fr);grid-auto-flow:row;gap:23.815px}
+.solutions-grid{width:min(1189.542px,calc(100% - 48px));margin-top:50px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row;gap:23.815px}
 .solution-card{position:relative;overflow:hidden;border-radius:31px;background:#d9d9d9;color:#090a0c;isolation:isolate}
 .solution-card::before{content:"";position:absolute;inset:0;background:url('../ASSETS/figma/metal-texture.png') center/cover;opacity:.48;mix-blend-mode:multiply;z-index:0}
 .solution-card:nth-child(-n+4){grid-column:span 3;height:auto;aspect-ratio:279.524/252.498;padding:16.02% 8.56%;border-radius:24.45px}
@@ -211,18 +211,18 @@ button,a,input,textarea,select{touch-action:manipulation}
 .particles-container{position:relative;width:100%;height:100%;overflow:hidden}
 .particles-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .feedback-particles{position:absolute;z-index:0;inset:0;pointer-events:none;contain:strict;will-change:transform}
-.feedback-content{position:relative;z-index:2;padding-top:272px;text-align:center;pointer-events:none}
+.feedback-content{position:relative;z-index:2;padding-top:clamp(80px,6.25vw,120px);text-align:center;pointer-events:none}
 .feedback-content a,.feedback-content button,.feedback-card{pointer-events:auto}
 .feedback-content h2{margin:0 0 50px;font-size:110px;line-height:.86;letter-spacing:-5px}
 .feedback-content h2 span{color:var(--orange-bright)}
-.feedback-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.feedback-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .feedback-card{height:475px;padding:56px 32px;border-radius:14px;background:var(--silver);color:#090a0c;text-align:center}
 .feedback-card .avatar{width:118px;height:118px;margin:0 auto 12px;border-radius:50%;background:#121212}
 .feedback-card h3{margin:0 0 7px;font-size:27px;font-weight:500}
 .feedback-card>img{width:107px;height:18px;margin:0 auto 35px}
 .feedback-card p{margin:0;font-size:13px;line-height:1.38;font-weight:300}
 
-.faq{height:1080px;padding-top:195px;background:var(--silver);color:#090a0c;overflow:hidden}
+.faq{height:auto;min-height:1080px;padding:195px 0 100px;background:var(--silver);color:#090a0c;overflow:hidden}
 .faq-heading .eyebrow{min-width:191px;padding:8px 50px}
 .faq-heading h2{width:673px;margin-top:33px;color:#090a0c}
 .accordion{margin-top:62px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -230,7 +230,7 @@ button,a,input,textarea,select{touch-action:manipulation}
 .faq-item{overflow:hidden;border-radius:14px;background:#000;color:#fff;transition:box-shadow .5s cubic-bezier(.22,1,.36,1)}
 .faq-item.is-open{box-shadow:0 18px 40px rgba(0,0,0,.18)}
 .faq-item h3{margin:0;font-size:20px;font-weight:400}
-.faq-item button{width:100%;height:63px;border:0;background:none;color:inherit;display:flex;align-items:center;justify-content:space-between;padding:0 24px;cursor:pointer;text-align:left}
+.faq-item button{width:100%;height:auto;min-height:63px;border:0;background:none;color:inherit;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;cursor:pointer;text-align:left}
 .faq-item button span{display:inline-grid;place-items:center;font-size:18px;transform-origin:center;transition:transform .6s cubic-bezier(.22,1,.36,1);will-change:transform}
 .faq-item button span svg{display:block;width:1em;height:1em}
 .faq-item.is-open button span{transform:rotate(180deg)}

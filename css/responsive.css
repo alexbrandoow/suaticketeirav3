@@ -105,9 +105,9 @@
   .process-dot{width:calc(27.428*var(--u));height:2.286px}
 
   .solutions{height:calc(1455*var(--u));padding:calc(18*var(--u)) 0 calc(58*var(--u))}
-  .solutions-heading{width:calc(421*var(--u));max-width:none}
+  .solutions-heading{width:calc(100% - 32px);max-width:100%}
   .solutions-heading .eyebrow{width:calc(152.275*var(--u));min-width:calc(152.275*var(--u));height:calc(25.379*var(--u));min-height:calc(25.379*var(--u));padding:0;font-size:calc(11.28*var(--u))}
-  .solutions-heading h2{width:calc(444*var(--u));max-width:none;margin-top:calc(25*var(--u));font-size:calc(28*var(--u));line-height:calc(32*var(--u));letter-spacing:0}
+  .solutions-heading h2{width:100%;max-width:100%;margin-top:calc(25*var(--u));font-size:calc(28*var(--u));line-height:calc(32*var(--u));letter-spacing:0}
   .solutions-heading h2 br{display:none}
   .solutions-grid{width:min(calc(373.892*var(--u)),calc(100% - calc(54*var(--u))));grid-template-columns:1fr;margin-top:calc(17*var(--u));gap:calc(20*var(--u))}
   .solution-card:nth-child(n){grid-column:1;width:100%;height:calc(157.587*var(--u));min-height:calc(157.587*var(--u));aspect-ratio:auto;padding:calc(27.963*var(--u)) calc(19.218*var(--u));border-radius:calc(15.265*var(--u));text-align:left}
@@ -138,7 +138,7 @@
 
   .feedbacks{height:calc(1176*var(--u));min-height:0;padding:calc(69*var(--u)) 0 calc(58*var(--u))}
   .feedback-content{width:calc(294*var(--u));padding-top:0}
-  .feedback-content h2{margin-bottom:calc(20*var(--u));font-size:calc(54*var(--u));line-height:.76;letter-spacing:-2.5px}
+  .feedback-content h2{margin-bottom:clamp(28px,6vw,38px);font-size:calc(54*var(--u));line-height:.76;letter-spacing:-2.5px}
   .feedback-grid{width:calc(230*var(--u));margin-inline:auto;grid-template-columns:1fr;gap:calc(20*var(--u))}
   .feedback-card{width:calc(230*var(--u));height:calc(232*var(--u));min-height:calc(232*var(--u));padding:calc(25*var(--u)) calc(20*var(--u));border-radius:calc(8*var(--u))}
   .feedback-card .avatar{width:calc(74*var(--u));height:calc(74*var(--u));margin-bottom:calc(8*var(--u))}

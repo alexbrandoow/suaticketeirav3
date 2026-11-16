@@ -117,8 +117,8 @@
       first.focus();
     }
   });
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 1100) closeMenu();
+  window.matchMedia('(min-width: 1101px)').addEventListener('change', (event) => {
+    if (event.matches) closeMenu();
   });
 
   const carousel = document.querySelector('[data-process-carousel]');
@@ -341,16 +341,26 @@
       syncVideoControls();
     });
 
+    let videoHoverFrame = 0;
+    let videoPointerY = 0;
     videoSection.addEventListener('pointermove', (event) => {
-      const bounds = videoSection.getBoundingClientRect();
-      const distanceFromBottom = bounds.bottom - event.clientY;
-      const isOverVideoFooter = distanceFromBottom >= 0 && distanceFromBottom <= 110;
-      videoSection.classList.toggle('is-controls-hovered', isOverVideoFooter);
+      if (event.pointerType === 'touch') return;
+      videoPointerY = event.clientY;
+      if (videoHoverFrame) return;
+      videoHoverFrame = requestAnimationFrame(() => {
+        videoHoverFrame = 0;
+        const distanceFromBottom = videoSection.getBoundingClientRect().bottom - videoPointerY;
+        videoSection.classList.toggle('is-controls-hovered', distanceFromBottom >= 0 && distanceFromBottom <= 110);
+      });
     }, { passive: true });
 
-    videoSection.addEventListener('mouseleave', () => {
+    const clearVideoHover = () => {
+      cancelAnimationFrame(videoHoverFrame);
+      videoHoverFrame = 0;
       videoSection.classList.remove('is-controls-hovered');
-    });
+    };
+    videoSection.addEventListener('pointerleave', clearVideoHover);
+    window.addEventListener('pagehide', clearVideoHover);
 
     const finishVideoSeek = () => {
       if (!videoIsSeeking) return;

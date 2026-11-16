@@ -22,8 +22,7 @@
 .logos-track,.logos-set{display:flex;align-items:center;width:max-content;flex:0 0 auto}
 .client-logo{
   width:232.3725px;height:60.403px;flex:0 0 auto;
-  background:url('../ASSETS/figma/client-logos-v2.svg') no-repeat;
-  background-size:1200% 100%;
+  display:flex;align-items:center;justify-content:center;padding:0 20px;
   transform:scale(1);transform-origin:center;
   transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease;
   /* Sem will-change permanente nos itens. */
@@ -57,3 +56,10 @@
   }
   .logos-track{transform:none!important}
 }
+
+/* Individual client artwork stays proportional at every breakpoint. */
+.logos-marquee{overflow-x:auto;scrollbar-width:none}
+.logos-marquee::-webkit-scrollbar{display:none}
+.logos-marquee .client-logo img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;transform:none}
+.client-logo:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;border-radius:4px}
+@media(max-width:680px){.logos-marquee{height:64px}.client-logo{width:150px;height:48px;padding:0 16px}}

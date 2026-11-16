@@ -1,0 +1,13 @@
+# Dependências e resultados locais de ferramentas
+node_modules/
+coverage/
+.cache/
+*.log
+
+# Arquivos temporários do sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~

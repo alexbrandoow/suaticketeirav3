@@ -19,7 +19,7 @@ button{font:inherit}
 .legal-main{overflow:hidden}
 .legal-hero{position:relative;padding:clamp(80px,10vw,150px) 0 clamp(70px,8vw,120px);border-bottom:1px solid rgba(255,255,255,.08);background:radial-gradient(circle at 76% 24%,rgba(236,78,1,.2),transparent 30%),#090a0c}
 .legal-hero::after{content:"";position:absolute;inset:auto -15% -60% 20%;height:330px;background:radial-gradient(ellipse,rgba(236,78,1,.17),transparent 65%);filter:blur(30px);pointer-events:none}
-.legal-container{position:relative;z-index:1;width:min(920px,calc(100% - 40px));margin:auto}
+.legal-container{position:relative;z-index:1;width:min(920px,calc(100% - 40px));margin:auto;overflow-wrap:anywhere}
 .legal-eyebrow{display:inline-flex;align-items:center;min-height:34px;padding:0 18px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#ff8a45;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .legal-hero h1{max-width:850px;margin:24px 0 20px;font-size:clamp(46px,8vw,88px);line-height:.94;letter-spacing:-.055em}
 .legal-hero p{max-width:720px;margin:0;color:rgba(255,255,255,.78);font-size:clamp(17px,2vw,21px);line-height:1.55}
@@ -48,7 +48,7 @@ button{font:inherit}
 .legal-footer nav a,.legal-footer nav button{height:auto;padding:0;border:0;background:none;color:rgba(255,255,255,.76);font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 @media (max-width:720px){
-  .legal-header__inner{min-height:72px}
+  .legal-header__inner{min-height:72px;flex-wrap:wrap;gap:12px;padding-block:12px}
   .legal-brand img{width:160px}
   .legal-back{padding:0 12px;font-size:12px}
   .legal-footer__inner{grid-template-columns:1fr}
