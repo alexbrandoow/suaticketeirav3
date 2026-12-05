@@ -896,7 +896,8 @@
 /* Dica minimalista: menor, sem fundo, so contorno fino e icone discreto. */
 .solutions--v2 .solutions-heading .solutions-hint{
   gap:7px;margin-top:18px;padding:5px 14px 5px 10px;border:1px solid rgba(0,0,0,.22);
-  background:transparent;box-shadow:none;color:#0b0b0d;
+  background:rgba(236,78,1,.35);box-shadow:none;color:#0b0b0d;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   font-size:clamp(12px,min(.78vw,1.8svh),14px);font-weight:500;line-height:1.2
 }
 .solutions-hint strong{color:#fff;font-weight:700}
