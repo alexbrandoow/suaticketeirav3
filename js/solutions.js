@@ -36,10 +36,28 @@
 
   scrollMode.addEventListener?.('change', applyMode);
 
+  // Quebra a descricao em palavras (uma vez) para entrarem uma a uma, com desfoque,
+  // igual aos titulos das outras secoes. O texto lido por leitores de tela nao muda.
+  const splitWords = paragraph => {
+    if (typeof paragraph.textContent !== 'string' || paragraph.dataset?.split) return;
+    const words = paragraph.textContent.trim().split(/ +/);
+    paragraph.textContent = '';
+    words.forEach((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'solution-word';
+      span.style.setProperty('--i', String(index));
+      span.textContent = word;
+      if (index) paragraph.append(' ');
+      paragraph.append(span);
+    });
+    paragraph.dataset.split = '';
+  };
+
   cards.forEach(card => {
     const button = card.querySelector('.solution-toggle');
     const copy = card.querySelector('.solution-copy p');
     if (!button || !copy) return;
+    splitWords(copy);
     let pinned = false;
     let hovered = false;
     let keyboardFocus = false;
