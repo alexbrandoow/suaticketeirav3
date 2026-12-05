@@ -9,7 +9,7 @@
 
   const settings = {
     color: '#ec4e01',
-    count: 200,
+    count: window.STPerf?.lite ? 80 : 200,
     speed: 0.1,
     glow: 0.5,
     twinkle: 0.3,

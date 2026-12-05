@@ -9,6 +9,8 @@
   gsap.registerPlugin(ScrollTrigger);
   if (SplitText) gsap.registerPlugin(SplitText);
   ScrollTrigger.config({ limitCallbacks: true, ignoreMobileResize: true });
+  // Modo leve (definido em preloader.js): sem desfoque animado, sem pin e animacoes que rodam uma vez.
+  const lite = Boolean(window.STPerf?.lite);
 
   const splits = [];
   const accessibleCopies = [];
@@ -74,12 +76,14 @@
       const start = index * wordStagger;
       timeline
         .fromTo(word,
-          { filter: `blur(${blur}px)`, opacity: 0, y: distance },
-          { filter: `blur(${blur / 2}px)`, opacity: .5, y: midpoint, duration: stepDuration, ease: 'sine.out' },
+          lite ? { opacity: 0, y: distance } : { filter: `blur(${blur}px)`, opacity: 0, y: distance },
+          lite
+            ? { opacity: .5, y: midpoint, duration: stepDuration, ease: 'sine.out' }
+            : { filter: `blur(${blur / 2}px)`, opacity: .5, y: midpoint, duration: stepDuration, ease: 'sine.out' },
           start
         )
         .to(word, {
-          filter: 'blur(0px)',
+          ...(lite ? {} : { filter: 'blur(0px)' }),
           opacity: 1,
           y: 0,
           duration: stepDuration,
@@ -105,14 +109,14 @@
       scrollTrigger: {
         trigger,
         start: options.start || 'top 85%',
-        toggleActions: 'restart none restart none'
+        toggleActions: lite ? 'play none none none' : 'restart none restart none'
       }
     });
   };
 
   const splitReveal = (element, options = {}) => {
     if (!element) return null;
-    if (!SplitText) return reveal(element, { ...options, duration: options.duration ?? .46, y: options.y ?? 34 });
+    if (!SplitText || lite) return reveal(element, { ...options, duration: options.duration ?? .46, y: options.y ?? 34 });
 
     addAccessibleText(element);
     const split = SplitText.create(element, {
@@ -125,7 +129,7 @@
       scrollTrigger: {
         trigger: options.trigger || element,
         start: options.start || 'top 84%',
-        toggleActions: 'restart none restart none'
+        toggleActions: lite ? 'play none none none' : 'restart none restart none'
       }
     });
   };
@@ -153,7 +157,7 @@
     if (header) timeline.fromTo(header, { autoAlpha: 0, y: -15 }, { autoAlpha: 1, y: 0, duration: .7, clearProps: 'opacity,visibility,transform,willChange' }, 0);
     if (titleTween) timeline.add(titleTween.play(), .12);
     else if (heading) timeline.from(heading, { autoAlpha: 0, y: 42, duration: .6, clearProps: 'opacity,visibility,transform,willChange' }, .12);
-    if (buttons.length) timeline.from(buttons, { autoAlpha: 0, y: 20, duration: .62, stagger: .1, clearProps: 'opacity,visibility,transform,willChange' }, .58);
+    if (buttons.length) timeline.from(buttons, { autoAlpha: 0, duration: .62, stagger: .1, clearProps: 'opacity,visibility' }, .58);
     if (features.length) timeline.from(features, { autoAlpha: 0, y: 18, duration: .62, stagger: .08, clearProps: 'opacity,visibility,transform,willChange' }, .76);
     if (visual) timeline.from(visual, { autoAlpha: 0, scale: 1.04, duration: 1.15, clearProps: 'opacity,visibility,transform,willChange' }, .18);
     return timeline;
@@ -273,7 +277,7 @@
     reveal('.process-copy .eyebrow', { trigger: '.process-copy', y: 24 });
     reveal('.process-card-image', { trigger: '.process-carousel', y: 34, scale: .97, stagger: .07, duration: .82 });
     reveal('.solutions-heading .eyebrow', { trigger: '.solutions-heading', y: 16, duration: .65 });
-    reveal('.solution-card', { trigger: '.solutions-grid', y: 42, scale: .975, stagger: .075, duration: .82 });
+    reveal('.solution-tile', { trigger: '.solutions-grid', y: 42, scale: .975, stagger: .075, duration: .82 });
     reveal('.audience-heading .eyebrow', { trigger: '.audience-heading', y: 16, duration: .65 });
   };
 
@@ -434,7 +438,7 @@
   const createInteractions = (eventSignal) => {
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       bindHover('.button, .nav-cta, .footer-cta', { y: -2, scale: 1.015, filter: 'brightness(1.08)' }, { y: 0, scale: 1, filter: 'brightness(1)' }, eventSignal);
-      bindHover('.solution-card, .feedback-card', { y: -6, boxShadow: '0 20px 48px rgba(0,0,0,.22)' }, { y: 0, boxShadow: '0 0 0 rgba(0,0,0,0)' }, eventSignal);
+      bindHover('.solution-tile, .feedback-card', { y: -6, boxShadow: '0 20px 48px rgba(0,0,0,.22)' }, { y: 0, boxShadow: '0 0 0 rgba(0,0,0,0)' }, eventSignal);
       bindHover('.process-arrow', { scale: 1.07, filter: 'brightness(1.08)' }, { scale: 1, filter: 'brightness(1)' }, eventSignal);
     }
 
@@ -535,7 +539,10 @@
       createInteractions(interactionController.signal);
       const removeMarquee = createMarquee();
       // O pin do público é criado ANTES de tudo que vem depois dele na página.
-      const removeAudienceScrollScene = createAudienceScrollScene();
+      // No modo leve a cena fica sem pin/scrub: os cards apenas aparecem ao entrar na tela.
+      const removeAudienceScrollScene = lite
+        ? (reveal('.audience-people, .audience-motion-slot', { trigger: '.audience-collage', y: 28, stagger: .07, duration: .6 }), null)
+        : createAudienceScrollScene();
       createSectionMotionBelow();
       ScrollTrigger.sort();
       return () => {

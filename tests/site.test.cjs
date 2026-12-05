@@ -12,7 +12,7 @@ function localReference(from, url) {
   const relative = path.relative(root, target);
   assert.ok(!relative.startsWith('..'), `Recurso fora do projeto: ${url}`);
   let current = root;
-  for (const segment of relative.split(path.sep)) {
+  for (const segment of relative.split(path.sep).filter(Boolean)) {
     assert.ok(fs.readdirSync(current).includes(segment), `${from}: caminho ausente ou caixa incorreta: ${url}`);
     current = path.join(current, segment);
   }
@@ -21,6 +21,24 @@ function localReference(from, url) {
 test('Pages entries mirror editable pages and all script/style cache keys match their contents', () => {
   assert.deepEqual(prepare(true), []);
   assert.ok(fs.existsSync(path.join(root, '.nojekyll')));
+});
+
+test('clean section links have matching anchors and static entry pages', () => {
+  const home = fs.readFileSync(path.join(root, 'index.htm'), 'utf8');
+  const links = Array.from(home.matchAll(/href="([^"]+)" data-site-section\b/g), ([, href]) => href);
+  assert.ok(links.includes('./'));
+  assert.ok(links.includes('clientes'));
+  for (const [, id] of home.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)) {
+    assert.ok(links.includes(id === 'inicio' ? './' : id), id);
+  }
+  for (const slug of new Set(links.filter(href => href !== './'))) {
+    assert.match(slug, /^[a-z][a-z\d-]*$/);
+    assert.ok(home.includes(`id="${slug}"`), slug);
+    const file = `${slug}/index.html`;
+    const entry = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.ok(entry.includes(`data-section-entry="${slug}"`));
+    for (const [, url] of entry.matchAll(/\b(?:src|href)="([^"]+)"/g)) localReference(file, url);
+  }
 });
 
 test('all HTML and CSS local references resolve with Linux case sensitivity under a project subpath', () => {

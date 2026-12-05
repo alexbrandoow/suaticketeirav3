@@ -8,8 +8,10 @@
 
   if (!section || !container || !canvas || !context) return;
 
+  // Cores configuraveis pelo HTML: data-dot-color e data-glow-rgb (ex.: "236,78,1").
+  const glowRgb = container.dataset.glowRgb || '236,78,1';
   const settings = {
-    color: '#ec4e01',
+    color: container.dataset.dotColor || '#ec4e01',
     dotRadius: 0.6,
     dotSpacing: 14,
     cursorRadius: 230,
@@ -138,8 +140,8 @@
       lens.y,
       settings.glowRadius * (1 + lens.zoom * 0.1)
     );
-    glow.addColorStop(0, `rgba(236,78,1,${0.2 * settings.glowIntensity * lens.presence})`);
-    glow.addColorStop(1, 'rgba(236,78,1,0)');
+    glow.addColorStop(0, `rgba(${glowRgb},${0.2 * settings.glowIntensity * lens.presence})`);
+    glow.addColorStop(1, `rgba(${glowRgb},0)`);
     context.fillStyle = glow;
     context.beginPath();
     context.arc(lens.x, lens.y, settings.glowRadius * (1 + lens.zoom * 0.1), 0, Math.PI * 2);

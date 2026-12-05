@@ -1,7 +1,8 @@
 (() => {
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.main-nav');
-  const scrollbarThumb = document.querySelector('.scrollbar-thumb');
+  // Barra de rolagem personalizada so com mouse; em telas de toque fica a barra nativa (mais leve).
+  const scrollbarThumb = window.matchMedia('(pointer: fine)').matches ? document.querySelector('.scrollbar-thumb') : null;
   let lastFocusedElement = null;
 
   let scrollbarFrame = 0;
@@ -29,7 +30,8 @@
     thumbHeight = Math.max(48, viewportHeight * (viewportHeight / documentHeight));
     const thumbRange = viewportHeight - thumbHeight;
     const progress = Math.min(1, Math.max(0, window.scrollY / scrollRange));
-    scrollbarThumb.style.height = `${thumbHeight}px`;
+    const nextHeight = `${thumbHeight}px`;
+    if (scrollbarThumb.style.height !== nextHeight) scrollbarThumb.style.height = nextHeight;
     scrollbarThumb.style.transform = `translate3d(0,${progress * thumbRange}px,0)`;
     scrollbarThumb.classList.add('is-visible');
   };
@@ -218,6 +220,10 @@
   let videoUserPaused = false;
   let videoSoundBlocked = false;
   let videoPlayRequest = 0;
+  // Modo leve: o video so e baixado e tocado depois que a pessoa toca nele.
+  const videoWaitsForTap = Boolean(window.STPerf?.lite);
+  let videoActivated = !videoWaitsForTap;
+  if (videoWaitsForTap) videoUserPaused = true;
 
   const formatVideoTime = (seconds) => {
     if (!Number.isFinite(seconds)) return '0:00';
@@ -288,6 +294,14 @@
 
     // Define uma unica fonte: horizontal no desktop e vertical no mobile em retrato.
     const updateVideoSource = () => {
+      const poster = portraitVideoQuery.matches
+        ? showcaseVideo.dataset.posterMobile
+        : showcaseVideo.dataset.posterDesktop;
+      if (poster && showcaseVideo.getAttribute('poster') !== poster) showcaseVideo.setAttribute('poster', poster);
+      if (!videoActivated) {
+        videoSection.classList.add('is-awaiting-play');
+        return;
+      }
       const source = portraitVideoQuery.matches
         ? showcaseVideo.dataset.srcMobile
         : showcaseVideo.dataset.srcDesktop;
@@ -306,6 +320,11 @@
     updateVideoSource();
 
     const toggleShowcaseVideo = () => {
+      if (!videoActivated) {
+        videoActivated = true;
+        videoSection.classList.remove('is-awaiting-play');
+        updateVideoSource();
+      }
       videoUserPaused = !showcaseVideo.paused;
       if (!videoUserPaused) playShowcaseVideo();
       else {
@@ -316,7 +335,7 @@
     videoToggle?.addEventListener('click', toggleShowcaseVideo);
 
     const activateShowcaseVideo = () => {
-      if (!mobileVideoQuery.matches) {
+      if (!mobileVideoQuery.matches || !videoActivated) {
         toggleShowcaseVideo();
         return;
       }
@@ -403,7 +422,7 @@
     document.addEventListener('keydown', unlockMedia);
 
     const videoPreloadObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+      if (!entry.isIntersecting || !videoActivated) return;
       showcaseVideo.preload = 'metadata';
       videoPreloadObserver.disconnect();
     }, { rootMargin: '800px' });
@@ -515,15 +534,38 @@
       status.textContent = 'Confira os campos obrigatórios.';
       return;
     }
-    status.textContent = 'Formulário validado. O canal seguro de envio ainda não está configurado.';
+    const data = new FormData(form);
+    const selectedLabels = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)]
+      .map((input) => input.labels[0].textContent.trim());
+    const operations = selectedLabels('operacao');
+
+    const message = [
+      'SOLICITAÇÃO WHITELABEL\nSuaTicketeira\n------------------------',
+      [
+        'CONTATO',
+        `Nome: ${data.get('nome')}`,
+        `Empresa: ${data.get('empresa') || 'Não informado'}`,
+        `WhatsApp: ${data.get('telefone')}`,
+        `E-mail: ${data.get('email')}`
+      ].join('\n'),
+      [
+        'OPERAÇÃO',
+        `Tipo: ${operations.join(', ') || 'Não informado'}`,
+        `Frequência: ${selectedLabels('volume')[0] || 'Não informado'}`
+      ].join('\n'),
+      `DETALHES DO PEDIDO\n${data.get('mensagem') || 'Não informado'}`
+    ].join('\n\n');
+
+    status.textContent = '';
+    window.location.assign(`https://wa.me/5511995112775?text=${encodeURIComponent(message)}`);
   });
   const finePointer = window.matchMedia('(pointer: fine)');
   const reducedCursorMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (finePointer.matches && !reducedCursorMotion.matches) {
     const cursor = document.createElement('span');
     const cursorImage = document.createElement('img');
-    const arrowCursorSrc = 'ASSETS/figma/cursor-orange-3d.png';
-    const handCursorSrc = 'ASSETS/figma/cursor-orange-hand-3d.png';
+    const arrowCursorSrc = 'ASSETS/figma/cursor-orange-3d-128.webp';
+    const handCursorSrc = 'ASSETS/figma/cursor-orange-hand-3d-128.webp';
     const handCursorPreload = new Image();
     cursor.className = 'site-cursor';
     cursor.setAttribute('aria-hidden', 'true');

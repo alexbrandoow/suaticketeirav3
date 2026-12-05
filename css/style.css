@@ -105,7 +105,7 @@ button,a,input,textarea,select{touch-action:manipulation}
 .logos-marquee img{width:2788px;height:60px;max-width:none}
 
 .process{--process-height:1080px;height:var(--process-height);position:relative;overflow:hidden;color:#111;background:#eee}
-.process::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:var(--process-height);height:100vw;background:url('../ASSETS/figma/process-bg.png') center/cover no-repeat;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;pointer-events:none}
+.process::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:var(--process-height);height:100vw;background:url('../ASSETS/figma/process-bg.webp') center/cover no-repeat;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;pointer-events:none}
 .process-grid{height:100%;display:grid;grid-template-columns:47.62% 52.38%;align-items:center}
 .process-copy{display:flex;flex-direction:column;align-items:flex-start;gap:41px}
 .process-copy .eyebrow{width:130px;min-width:130px;min-height:27px;height:27px;padding:0 24px;font-size:12.55px;font-weight:700}

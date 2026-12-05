@@ -1,3 +1,28 @@
+// Modo leve: aparelhos com pouca memoria/CPU (a maioria dos Android intermediarios e de entrada)
+// ou com economia de dados recebem animacoes mais baratas. iPhone e desktop seguem com tudo.
+// Para testar: adicione ?lite=1 (forca) ou ?lite=0 (desliga) ao endereco.
+(() => {
+  'use strict';
+  let lite = false;
+  try {
+    const nav = navigator;
+    const memory = nav.deviceMemory || 0;
+    const cores = nav.hardwareConcurrency || 0;
+    const android = /Android/i.test(nav.userAgent);
+    const forced = new URLSearchParams(location.search).get('lite');
+    lite = forced === '1' || (forced !== '0' && (
+      Boolean(nav.connection?.saveData)
+      || (memory > 0 && memory <= 4)
+      || (cores > 0 && cores <= 4)
+      || (android && memory < 8)
+    ));
+    if (lite) document.documentElement.classList.add('perf-lite');
+  } catch {
+    // Sem a deteccao, o site segue no modo completo.
+  }
+  window.STPerf = Object.freeze({ lite });
+})();
+
 (() => {
   'use strict';
 

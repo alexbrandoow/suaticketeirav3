@@ -1,4 +1,4 @@
-// Mantem o HTML editavel e as entradas do GitHub Pages identicos, sem redirecionar.
+// Sincroniza as páginas e gera os endereços de seção para hospedagem estática.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -8,6 +8,15 @@ const pages = ['index.htm', 'politica-de-cookies/index.htm', 'politica-de-privac
 
 function prepare(checkOnly = false) {
   const stale = [];
+  const sync = (target, content) => {
+    if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === content) return;
+    stale.push(path.relative(root, target));
+    if (!checkOnly) {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, content);
+    }
+  };
+
   for (const page of pages) {
     const file = path.join(root, page);
     const source = fs.readFileSync(file, 'utf8');
@@ -19,11 +28,31 @@ function prepare(checkOnly = false) {
       const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
       return `${attr}="${url}?v=${hash}"`;
     });
-    const alias = file.replace(/\.htm$/, '.html');
-    for (const [target, content] of [[file, versioned], [alias, versioned]]) {
-      if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === content) continue;
-      stale.push(path.relative(root, target));
-      if (!checkOnly) fs.writeFileSync(target, content);
+    sync(file, versioned);
+    sync(file.replace(/\.htm$/, '.html'), versioned);
+
+    if (page === 'index.htm') {
+      const navigationScript = versioned.match(/<script src="(js\/navigation\.js[^"]*)"/)[1];
+      const sections = new Set(Array.from(versioned.matchAll(/\bhref="([a-z][a-z\d-]*)" data-site-section\b/g), ([, slug]) => slug));
+      for (const slug of sections) {
+        sync(path.join(root, slug, 'index.html'), `<!DOCTYPE html>
+<!-- Gerado por npm run prepare:site a partir de index.htm. -->
+<html lang="pt-BR" data-section-entry="${slug}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; object-src 'none'">
+  <title>SuaTicketeira</title>
+  <script src="../${navigationScript}" defer></script>
+  <noscript><meta http-equiv="refresh" content="0; url=../#${slug}"></noscript>
+</head>
+<body>
+  <a href="../#${slug}">Ir para a seção na SuaTicketeira</a>
+</body>
+</html>
+`);
+      }
     }
   }
   return stale;

@@ -207,8 +207,6 @@
   .contact .contact-form .button{height:54px;min-height:54px;font-size:16px;padding:0 20px}
   .contact .contact-form .form-note{font-size:12.5px}
 
-  /* rodapé */
-  .footer-cta{font-size:max(13px,calc(12*var(--u)))!important}
 }
 
 /* Mantém a proporção intrínseca dos ícones informativos no breakpoint móvel. */
@@ -242,7 +240,6 @@
   /* rodapé: linhas automáticas e links sem "espremer" */
   .footer-grid{grid-template-rows:auto auto auto}
   .footer-grid a,.footer-grid span{flex:none;height:auto;min-height:calc(22*var(--u));line-height:calc(22*var(--u))}
-  .footer-grid>div:nth-of-type(3) .footer-cta{margin-top:calc(14*var(--u))}
 }
 
 @media (max-width:520px){
@@ -462,9 +459,12 @@
     transform:translateX(-50%);object-fit:contain
   }
   .footer-grid{top:0}
-  .footer-grid>div:nth-of-type(3) .footer-cta{
-    align-self:center!important;margin-left:auto;margin-right:auto
+  .footer-grid .footer-cta{
+    align-self:center;width:fit-content;max-width:100%;min-height:44px!important;
+    margin:18px auto 0;padding:9px 20px!important;gap:10px;
+    font-size:14px;line-height:1.35!important;text-align:center;white-space:normal
   }
+  .footer-grid .footer-cta span{margin-left:0}
 }
 
 /* Hero mobile alinhada ao frame de referencia. */
@@ -475,7 +475,7 @@
     content:"";position:absolute;z-index:1;pointer-events:none;
     left:calc(35*var(--u));top:calc(180*var(--u));
     width:calc(416*var(--u));height:calc(386.286*var(--u));opacity:.4;
-    background:url('../ASSETS/figma/hero-crowd.png') calc(-166.05*var(--u)) calc(7.866*var(--u))/calc(672.665*var(--u)) calc(378.575*var(--u)) no-repeat;
+    background:url('../ASSETS/figma/hero-crowd-1200.webp') calc(-166.05*var(--u)) calc(7.866*var(--u))/calc(672.665*var(--u)) calc(378.575*var(--u)) no-repeat;
     -webkit-mask:url('../ASSETS/figma/hero-crowd-mobile-mask.svg') center/100% 100% no-repeat;
     mask:url('../ASSETS/figma/hero-crowd-mobile-mask.svg') center/100% 100% no-repeat
   }
@@ -735,46 +735,208 @@
     width:38ch;max-width:100%;margin:0;font-size:1.1875rem;line-height:1.4
   }
 }
-/* Solucoes animadas: a imagem ocupa o card e o texto revela sobre ela. */
-.solutions .solution-card.solution-card--animated{
-  display:grid;place-items:stretch;position:relative;
-  padding:0!important;min-height:280px;height:auto;aspect-ratio:1;
-  background:#111;color:#fff;text-align:center!important
+/* Solucoes (Figma 706:451): fundo laranja, cards com foto e titulo na base.
+   Desktop: a descricao aparece ao passar o mouse / foco / clique.
+   Mobile e touch: a descricao aparece conforme a rolagem (--reveal vem de js/solutions.js). */
+.solutions.solutions--v2{height:auto;min-height:0;padding:95px 0 110px;background:#ef5d08;color:#fff}
+.solutions--v2 .solutions-heading{width:min(1498px,calc(100% - 48px));padding:18px 0 0}
+.solutions--v2 .solutions-heading h2{width:min(1190px,100%);color:#fff}
+.solutions--v2 .solutions-heading h2 em{font-style:normal;color:#000}
+.solutions--v2 .solutions-heading .solutions-hint{
+  max-width:none;margin:14px auto 0;color:#000;font-size:clamp(16px,1.25vw,24px);font-weight:700;line-height:1.4
 }
-.solutions .solution-card.solution-card--animated::before{content:none}
-.solution-card--animated .solution-media{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
-.solutions .solution-card--animated .solution-media img{
-  position:absolute;inset:0;width:100%;height:100%!important;max-width:100%;
-  object-fit:cover!important;opacity:1;transform:scale(1.05);filter:blur(7px) brightness(.38);
-  transition:filter .35s ease,transform .45s ease
+.solutions-hint--touch{display:none}
+.solutions--v2 .solutions-grid{
+  --gap:clamp(16px,2.3vw,44px);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap);
+  width:min(1356px,calc(100% - 48px));height:auto;margin:49px auto 0;padding:0
 }
-.solutions .solution-card--animated .solution-copy{
-  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:14px;padding:26px 22px;pointer-events:none;
-  opacity:1;transform:none;transition:opacity .25s ease,transform .3s ease
+.solution-tile{
+  position:relative;flex:0 0 calc((100% - 3 * var(--gap)) / 4);aspect-ratio:1;overflow:hidden;isolation:isolate;
+  border:1px solid rgba(255,184,133,.17);border-radius:26px;background:#111;color:#fff
 }
-.solutions .solution-card--animated .solution-copy h3{
-  width:100%;max-width:100%;height:auto;margin:0;color:#fff;
-  font-size:clamp(24px,2vw,30px);line-height:1.1;letter-spacing:-.025em;text-align:center;text-box-trim:none
+.solution-tile .solution-media{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.solution-tile .solution-media picture{display:block;width:100%;height:100%}
+.solution-tile .solution-media img{
+  display:block;width:100%;height:100%;max-width:none;object-fit:cover;
+  transform:scale(1.05);filter:blur(6px) brightness(.42);transition:filter .35s ease,transform .45s ease
 }
-.solutions .solution-card--animated .solution-copy p{
-  width:100%;max-width:32ch;height:auto;margin:0;color:#fff;
-  font-size:clamp(14px,1.05vw,16px);line-height:1.45;text-align:center;text-box-trim:none
+.solution-tile .solution-media::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 51%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.55) 89%,rgba(0,0,0,.84) 100%)
+}
+.solution-tile .solution-copy{
+  position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0 22px 22px;text-align:center;pointer-events:none
+}
+.solution-tile .solution-copy h3{
+  max-width:230px;margin:0;color:#fff;font-size:clamp(22px,1.46vw,28px);font-weight:700;line-height:1;letter-spacing:0
+}
+.solution-tile .solution-copy p{
+  max-width:30ch;max-height:12em;margin:12px 0 0;overflow:hidden;color:#fff;
+  font-size:clamp(14px,.84vw,16px);line-height:1.4;opacity:1;
+  transition:max-height .4s ease,margin-top .4s ease,opacity .3s ease
 }
 .solution-toggle{display:none;position:absolute;z-index:2;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer}
-.solution-toggle:focus-visible{outline:3px solid #ff8a45;outline-offset:-5px}
-.solution-card--animated.is-interactive .solution-toggle{display:block}
-.solutions .solution-card--animated.is-interactive:not(.is-revealed) .solution-copy{opacity:0;transform:translateY(8px)}
-.solutions .solution-card--animated.is-interactive:not(.is-revealed) .solution-media img{filter:none;transform:scale(1)}
-@media (min-width:681px) and (max-width:1100px){
-  .solutions .solution-card--animated:nth-child(7){aspect-ratio:2/1}
+.solution-toggle:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.solution-tile.is-interactive .solution-toggle{display:block}
+.solution-tile.is-interactive:not(.is-revealed):not(.is-scroll-reveal) .solution-media img{filter:none;transform:scale(1)}
+.solution-tile.is-interactive:not(.is-revealed):not(.is-scroll-reveal) .solution-copy p{max-height:0;margin-top:0;opacity:0}
+/* Mobile/touch: revelacao ligada a rolagem. */
+.solution-tile.is-scroll-reveal .solution-toggle{display:none}
+.solution-tile.is-scroll-reveal .solution-media img{
+  transition:none;transform:none;filter:brightness(calc(1 - .45 * var(--reveal,0)))
+}
+.solution-tile.is-scroll-reveal .solution-copy p{
+  transition:none;opacity:var(--reveal-text,0);
+  max-height:calc(12em * var(--reveal-text,0));margin-top:calc(12px * var(--reveal-text,0))
+}
+@media (max-width:1100px){
+  .solution-tile{flex-basis:calc((100% - 2 * var(--gap)) / 3)}
+}
+@media (max-width:820px){
+  .solution-tile{flex-basis:calc((100% - var(--gap)) / 2)}
+}
+@media (max-width:680px),(hover:none){
+  .solutions-hint--pointer{display:none}
+  .solutions-hint--touch{display:inline}
 }
 @media (max-width:680px){
-  .solutions .solution-card.solution-card--animated{min-height:280px;aspect-ratio:1}
-  .solutions .solution-card--animated .solution-copy{padding:26px;gap:16px}
-  .solutions .solution-card--animated .solution-copy p{font-size:15px}
+  .solutions.solutions--v2{padding:72px 0 80px}
+  .solutions--v2 .solutions-heading{width:calc(100% - 40px)}
+  .solutions--v2 .solutions-grid{width:min(420px,calc(100% - 40px));margin-top:36px;gap:20px}
+  .solution-tile{flex-basis:100%;border-radius:22px}
+  .solution-tile .solution-copy{padding:0 24px 24px}
+  .solution-tile .solution-copy h3{max-width:none;font-size:clamp(24px,7vw,30px)}
+  .solution-tile .solution-copy p{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){
-  .solutions .solution-card--animated .solution-media img,
-  .solutions .solution-card--animated .solution-copy{transition:none}
+  .solution-tile .solution-media img,
+  .solution-tile .solution-copy p{transition:none}
+}
+/* Solucoes em 100vh: no desktop os cards se ajustam a altura que sobra abaixo do titulo. */
+@media (min-width:1101px){
+  .solutions.solutions--v2{
+    display:flex;flex-direction:column;justify-content:center;
+    height:100vh;height:100svh;min-height:620px;padding:clamp(32px,6svh,95px) 0 clamp(32px,6svh,110px)
+  }
+  .solutions--v2 .solutions-heading{flex:0 0 auto;padding-top:0}
+  .solutions--v2 .solutions-heading h2{font-size:min(var(--section-title-size),7.2svh)}
+  .solutions--v2 .solutions-heading .solutions-hint{font-size:clamp(16px,min(1.25vw,2.6svh),24px)}
+  .solutions--v2 .solutions-grid{
+    --gap:clamp(16px,min(2.3vw,4svh),44px);
+    flex:1 1 0;min-height:0;container-type:size;align-content:center;margin-top:clamp(20px,4.5svh,49px)
+  }
+  .solution-tile{
+    --tile:min(306px,calc((100cqw - 3 * var(--gap)) / 4),calc((100cqh - var(--gap)) / 2));
+    flex:0 0 var(--tile);width:var(--tile)
+  }
+}
+@media (max-width:1100px){
+  .solutions.solutions--v2{min-height:100vh;min-height:100svh}
+}
+/* Sem palavras soltas (viuvas) nos textos da secao Solucoes. */
+.solutions--v2 .solutions-heading .solutions-hint,
+.solution-tile .solution-copy h3{text-wrap:balance}
+.solution-tile .solution-copy p{text-wrap:pretty}
+/* Dica animada abaixo do titulo de Solucoes. */
+.solutions--v2 .solutions-heading .solutions-hint{
+  display:inline-flex;align-items:center;gap:12px;margin:22px auto 0;padding:8px 22px 8px 8px;
+  border-radius:999px;background:#0b0b0d;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.22);
+  font-size:clamp(14px,min(1vw,2.2svh),18px);font-weight:500;line-height:1.25;text-align:left
+}
+.solutions-hint strong{color:#ff8a45;font-weight:700}
+.solutions-hint__badge{
+  position:relative;flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;
+  border-radius:50%;background:#ef5d08;color:#fff
+}
+.solutions-hint__badge svg{position:relative;z-index:1;grid-area:1/1}
+.solutions-hint__ripple{position:absolute;inset:0;border-radius:50%;border:2px solid #ef5d08;animation:solutions-hint-ripple 1.8s ease-out infinite}
+.solutions-hint__cursor{animation:solutions-hint-tap 1.8s ease-in-out infinite}
+.solutions-hint__scroll{display:none;animation:solutions-hint-scroll 1.4s ease-in-out infinite}
+@keyframes solutions-hint-ripple{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes solutions-hint-tap{0%,60%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(2px,2px) scale(.86)}}
+@keyframes solutions-hint-scroll{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (max-width:680px),(hover:none){
+  .solutions-hint__cursor{display:none}
+  .solutions-hint__scroll{display:block}
+}
+@media (max-width:680px){
+  .solutions--v2 .solutions-heading .solutions-hint{gap:10px;padding:6px 16px 6px 6px;font-size:14px}
+  .solutions-hint__badge{width:30px;height:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  .solutions-hint__ripple,.solutions-hint__cursor,.solutions-hint__scroll{animation:none}
+}
+/* Desktop 100vh: sempre 4 cards na primeira linha e 3 na segunda; texto acompanha o tamanho do card. */
+@media (min-width:1101px){
+  .solutions--v2 .solutions-grid{row-gap:calc(var(--gap) / 2)}
+  .solutions--v2 .solutions-grid::after{content:"";order:1;flex:0 0 100%;height:0}
+  .solution-tile:nth-child(n+5){order:2}
+  .solution-tile{container-type:inline-size}
+  .solution-tile .solution-copy{padding:0 7cqi 7cqi}
+  .solution-tile .solution-copy h3{max-width:none;font-size:clamp(18px,9.2cqi,28px)}
+  .solution-tile .solution-copy p{max-width:none;margin-top:4cqi;font-size:clamp(12px,5.1cqi,16px);line-height:1.35}
+}
+/* Dica minimalista: menor, sem fundo, so contorno fino e icone discreto. */
+.solutions--v2 .solutions-heading .solutions-hint{
+  gap:7px;margin-top:18px;padding:5px 14px 5px 10px;border:1px solid rgba(0,0,0,.22);
+  background:transparent;box-shadow:none;color:#0b0b0d;
+  font-size:clamp(12px,min(.78vw,1.8svh),14px);font-weight:500;line-height:1.2
+}
+.solutions-hint strong{color:#fff;font-weight:700}
+.solutions-hint__badge{width:14px;height:14px;background:none;color:#0b0b0d}
+.solutions-hint__badge svg{width:14px;height:14px}
+.solutions-hint__ripple{display:none}
+@media (max-width:680px){
+  .solutions--v2 .solutions-heading .solutions-hint{gap:6px;padding:5px 12px 5px 9px;font-size:12px}
+  .solutions-hint__badge{width:13px;height:13px}
+}
+/* Desktop: cards um pouco maiores (ate 340px) aproveitando melhor a altura da tela. */
+@media (min-width:1101px){
+  .solutions.solutions--v2{padding:clamp(28px,4.5svh,72px) 0 clamp(28px,4.5svh,72px)}
+  .solutions--v2 .solutions-grid{width:min(1500px,calc(100% - 48px));margin-top:clamp(18px,3.6svh,40px)}
+  .solution-tile{--tile:min(340px,calc((100cqw - 3 * var(--gap)) / 4),calc((100cqh - var(--gap)) / 2))}
+}
+/* ===== Modo leve (html.perf-lite, definido em js/preloader.js) =====
+   Aparelhos fracos: sem vidro desfocado e sem desfoque animado, que sao os efeitos mais caros na GPU. */
+html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+}
+html.perf-lite .hero-actions .button-ghost,
+html.perf-lite .hero-features li,
+html.perf-lite .hero-note{background:rgba(24,24,26,.55)}
+html.perf-lite .process-card-image{filter:brightness(.58)}
+html.perf-lite .process-card-image.is-active{filter:none}
+html.perf-lite.hero-fallback .hero-visual{animation-name:hero-content-in-lite}
+@keyframes hero-content-in-lite{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
+html.perf-lite .solution-tile.is-revealed .solution-media img{filter:brightness(.42);transform:none}
+/* Telas de toque: sem barra de rolagem personalizada; volta a barra nativa sobreposta. */
+@media (hover:none),(pointer:coarse){
+  .scrollbar-thumb{display:none}
+  html{scrollbar-width:auto}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:initial;width:auto;height:auto}
+}
+/* Video aguardando o primeiro toque (modo leve): botao de play sobre a capa. */
+.video-showcase{position:relative}
+.video-showcase.is-awaiting-play::after{
+  content:"";position:absolute;z-index:3;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;
+  background:#ec4e01 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E") 56% 50%/30px no-repeat;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none
+}
+.video-showcase.is-awaiting-play .video-controls{display:none}
+/* Rodape: frase com quebra automatica equilibrada. */
+.footer-grid>h2{text-wrap:balance}
+/* Rodape no tablet (681-1100px): frase ocupando a largura toda e 3 colunas embaixo. */
+@media (min-width:681px) and (max-width:1100px){
+  .footer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .footer-grid>h2{grid-column:1/-1;min-height:0;padding:28px 32px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1);
+    font-size:clamp(22px,3vw,28px);text-align:center;align-items:center}
+  .footer-grid>div{min-height:0;padding:30px 28px 34px}
+  .footer-grid .footer-cta{white-space:nowrap}
+}
+/* Hero (desktop): recursos sempre em 2 linhas, sem texto vazando da pilula. */
+@media (min-width:1101px){
+  .hero-features li{height:auto;min-height:64px}
+  .hero-features li span{white-space:nowrap}
 }

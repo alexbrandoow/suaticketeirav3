@@ -5,7 +5,7 @@ html.hero-fallback .hero{animation:hero-stage-in .5s ease-out backwards}
 html.hero-fallback .site-header{animation:hero-content-in .6s cubic-bezier(.22,1,.36,1) backwards}
 html.hero-fallback .hero-copy h1{animation:hero-content-in .85s .08s cubic-bezier(.22,1,.36,1) backwards}
 html.hero-fallback .hero-visual{animation:hero-content-in .9s .12s cubic-bezier(.22,1,.36,1) backwards}
-html.hero-fallback .hero-actions{animation:hero-content-in .65s .3s cubic-bezier(.22,1,.36,1) backwards}
+html.hero-fallback .hero-actions .button{animation:hero-stage-in .65s .3s cubic-bezier(.22,1,.36,1) backwards}
 html.hero-fallback .hero-features{animation:hero-content-in .65s .4s cubic-bezier(.22,1,.36,1) backwards}
 @keyframes hero-stage-in{from{opacity:0}to{opacity:1}}
 @keyframes hero-content-in{from{opacity:0;translate:0 20px;filter:blur(6px)}to{opacity:1;translate:0 0;filter:blur(0)}}
