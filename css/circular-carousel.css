@@ -172,6 +172,29 @@
   .circular-carousel__card { transition: none; }
 }
 
+/* Android: cada face vira uma unica camada (sem sombra externa, quase invisivel no fundo escuro)
+   e a mascara de degrade sobre a cena 3D inteira e trocada por dois degrades fixos por cima,
+   na cor do fundo da secao. O resultado visual e o mesmo, com muito menos trabalho da GPU. */
+.circular-carousel[data-fade-faces] .circular-carousel__frame { box-shadow: none; transition: none; }
+.circular-carousel[data-fade-faces] .circular-carousel__tile { will-change: opacity; }
+html.is-android .circular-carousel { -webkit-mask-image: none; mask-image: none; }
+html.is-android .brand-carousel-wrap::before,
+html.is-android .brand-carousel-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 7%;
+  pointer-events: none;
+}
+html.is-android .brand-carousel-wrap::before { left: 0; background: linear-gradient(90deg, #090a0c, rgba(9, 10, 12, 0)); }
+html.is-android .brand-carousel-wrap::after { right: 0; background: linear-gradient(270deg, #090a0c, rgba(9, 10, 12, 0)); }
+@media (max-width: 680px) {
+  html.is-android .brand-carousel-wrap::before,
+  html.is-android .brand-carousel-wrap::after { width: 3%; }
+}
+
 /* Aparelhos com pouca memoria/CPU: mesma cena, sem sombras nem transicoes por face. */
 .circular-carousel[data-lite] .circular-carousel__frame { box-shadow: none; transition: none; }
 .circular-carousel[data-lite] .circular-carousel__card { transition: none; }

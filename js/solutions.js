@@ -4,59 +4,38 @@
   const cards = [...document.querySelectorAll('.solution-tile')];
   if (!cards.length) return;
 
-  // Mobile / touch: o texto aparece progressivamente conforme o card sobe na tela.
+  // Mobile / touch: o texto aparece quando o card chega ao CENTRO da tela
+  // e some quando ele sai do centro. Sem calculo a cada quadro de rolagem.
   const scrollMode = window.matchMedia('(max-width: 680px), (hover: none)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = value => Math.min(1, Math.max(0, value));
+  const centered = new Set();
 
-  // So mede os cards quando a secao esta perto da tela.
-  let near = !('IntersectionObserver' in window);
-  let frame = 0;
-  const updateScrollReveal = () => {
-    frame = 0;
-    if (!scrollMode.matches || !near) return;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const start = vh * 0.9; // topo do card entra por baixo da tela: começa a revelar
-    const end = vh * 0.4;   // topo do card chega a 40% da tela: texto completo
-    cards.forEach(card => {
-      const top = card.getBoundingClientRect().top;
-      const progress = reducedMotion.matches ? 1 : clamp((start - top) / (start - end));
-      card.style.setProperty('--reveal', progress.toFixed(3));
-      card.style.setProperty('--reveal-text', clamp((progress - 0.2) / 0.8).toFixed(3));
-      const copy = card.querySelector('.solution-copy p');
-      if (copy) copy.setAttribute('aria-hidden', 'false');
-    });
-  };
-  const requestUpdate = () => {
-    if (!frame) frame = requestAnimationFrame(updateScrollReveal);
-  };
+  // Faixa fina no meio da tela: o card "esta centralizado" enquanto cobre essa linha.
+  const centerObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) centered.add(entry.target);
+        else centered.delete(entry.target);
+        entry.target.dispatchEvent(new CustomEvent('solution:center'));
+      });
+    }, { rootMargin: '-49% 0px -49% 0px', threshold: 0 })
+    : null;
 
   const applyMode = () => {
     const scrolling = scrollMode.matches;
     cards.forEach(card => {
       card.classList.toggle('is-scroll-reveal', scrolling);
-      if (!scrolling) {
-        card.style.removeProperty('--reveal');
-        card.style.removeProperty('--reveal-text');
+      if (scrolling) centerObserver?.observe(card);
+      else {
+        centerObserver?.unobserve(card);
+        centered.delete(card);
       }
       card.dispatchEvent(new CustomEvent('solution:mode'));
     });
-    if (scrolling) requestUpdate();
   };
 
-  if (!near) {
-    const grid = cards[0].parentElement;
-    new IntersectionObserver(([entry]) => {
-      near = entry.isIntersecting;
-      if (near) requestUpdate();
-    }, { rootMargin: '50% 0px' }).observe(grid);
-  }
-  window.addEventListener('scroll', requestUpdate, { passive: true });
-  window.addEventListener('resize', requestUpdate, { passive: true });
   scrollMode.addEventListener?.('change', applyMode);
-  reducedMotion.addEventListener?.('change', requestUpdate);
 
-  // Desktop: mantém a animação de hover / foco / clique.
   cards.forEach(card => {
     const button = card.querySelector('.solution-toggle');
     const copy = card.querySelector('.solution-copy p');
@@ -66,7 +45,9 @@
     let keyboardFocus = false;
     const sync = () => {
       if (card.classList.contains('is-scroll-reveal')) {
-        card.classList.remove('is-revealed');
+        // Sem observer (navegador antigo) ou com movimento reduzido: texto sempre visivel.
+        const open = !centerObserver || reducedMotion.matches || centered.has(card);
+        card.classList.toggle('is-revealed', open);
         button.setAttribute('aria-expanded', 'true');
         copy.setAttribute('aria-hidden', 'false');
         return;
@@ -81,6 +62,9 @@
       sync();
     };
     card.addEventListener('solution:mode', reset);
+    card.addEventListener('solution:center', sync);
+    reducedMotion.addEventListener?.('change', sync);
+    // Desktop: mantém a animação de hover / foco / clique.
     card.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse') return;
       hovered = true;

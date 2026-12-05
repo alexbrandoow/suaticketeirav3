@@ -1,8 +1,7 @@
 (() => {
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.main-nav');
-  // Barra de rolagem personalizada so com mouse; em telas de toque fica a barra nativa (mais leve).
-  const scrollbarThumb = window.matchMedia('(pointer: fine)').matches ? document.querySelector('.scrollbar-thumb') : null;
+  const scrollbarThumb = document.querySelector('.scrollbar-thumb');
   let lastFocusedElement = null;
 
   let scrollbarFrame = 0;
@@ -220,10 +219,6 @@
   let videoUserPaused = false;
   let videoSoundBlocked = false;
   let videoPlayRequest = 0;
-  // Modo leve: o video so e baixado e tocado depois que a pessoa toca nele.
-  const videoWaitsForTap = Boolean(window.STPerf?.lite);
-  let videoActivated = !videoWaitsForTap;
-  if (videoWaitsForTap) videoUserPaused = true;
 
   const formatVideoTime = (seconds) => {
     if (!Number.isFinite(seconds)) return '0:00';
@@ -298,10 +293,6 @@
         ? showcaseVideo.dataset.posterMobile
         : showcaseVideo.dataset.posterDesktop;
       if (poster && showcaseVideo.getAttribute('poster') !== poster) showcaseVideo.setAttribute('poster', poster);
-      if (!videoActivated) {
-        videoSection.classList.add('is-awaiting-play');
-        return;
-      }
       const source = portraitVideoQuery.matches
         ? showcaseVideo.dataset.srcMobile
         : showcaseVideo.dataset.srcDesktop;
@@ -320,11 +311,6 @@
     updateVideoSource();
 
     const toggleShowcaseVideo = () => {
-      if (!videoActivated) {
-        videoActivated = true;
-        videoSection.classList.remove('is-awaiting-play');
-        updateVideoSource();
-      }
       videoUserPaused = !showcaseVideo.paused;
       if (!videoUserPaused) playShowcaseVideo();
       else {
@@ -335,7 +321,7 @@
     videoToggle?.addEventListener('click', toggleShowcaseVideo);
 
     const activateShowcaseVideo = () => {
-      if (!mobileVideoQuery.matches || !videoActivated) {
+      if (!mobileVideoQuery.matches) {
         toggleShowcaseVideo();
         return;
       }
@@ -422,7 +408,7 @@
     document.addEventListener('keydown', unlockMedia);
 
     const videoPreloadObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || !videoActivated) return;
+      if (!entry.isIntersecting) return;
       showcaseVideo.preload = 'metadata';
       videoPreloadObserver.disconnect();
     }, { rootMargin: '800px' });

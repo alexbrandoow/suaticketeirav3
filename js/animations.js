@@ -9,8 +9,6 @@
   gsap.registerPlugin(ScrollTrigger);
   if (SplitText) gsap.registerPlugin(SplitText);
   ScrollTrigger.config({ limitCallbacks: true, ignoreMobileResize: true });
-  // Modo leve (definido em preloader.js): sem desfoque animado, sem pin e animacoes que rodam uma vez.
-  const lite = Boolean(window.STPerf?.lite);
 
   const splits = [];
   const accessibleCopies = [];
@@ -76,14 +74,12 @@
       const start = index * wordStagger;
       timeline
         .fromTo(word,
-          lite ? { opacity: 0, y: distance } : { filter: `blur(${blur}px)`, opacity: 0, y: distance },
-          lite
-            ? { opacity: .5, y: midpoint, duration: stepDuration, ease: 'sine.out' }
-            : { filter: `blur(${blur / 2}px)`, opacity: .5, y: midpoint, duration: stepDuration, ease: 'sine.out' },
+          { filter: `blur(${blur}px)`, opacity: 0, y: distance },
+          { filter: `blur(${blur / 2}px)`, opacity: .5, y: midpoint, duration: stepDuration, ease: 'sine.out' },
           start
         )
         .to(word, {
-          ...(lite ? {} : { filter: 'blur(0px)' }),
+          filter: 'blur(0px)',
           opacity: 1,
           y: 0,
           duration: stepDuration,
@@ -109,14 +105,14 @@
       scrollTrigger: {
         trigger,
         start: options.start || 'top 85%',
-        toggleActions: lite ? 'play none none none' : 'restart none restart none'
+        toggleActions: 'restart none restart none'
       }
     });
   };
 
   const splitReveal = (element, options = {}) => {
     if (!element) return null;
-    if (!SplitText || lite) return reveal(element, { ...options, duration: options.duration ?? .46, y: options.y ?? 34 });
+    if (!SplitText) return reveal(element, { ...options, duration: options.duration ?? .46, y: options.y ?? 34 });
 
     addAccessibleText(element);
     const split = SplitText.create(element, {
@@ -129,7 +125,7 @@
       scrollTrigger: {
         trigger: options.trigger || element,
         start: options.start || 'top 84%',
-        toggleActions: lite ? 'play none none none' : 'restart none restart none'
+        toggleActions: 'restart none restart none'
       }
     });
   };
@@ -277,7 +273,12 @@
     reveal('.process-copy .eyebrow', { trigger: '.process-copy', y: 24 });
     reveal('.process-card-image', { trigger: '.process-carousel', y: 34, scale: .97, stagger: .07, duration: .82 });
     reveal('.solutions-heading .eyebrow', { trigger: '.solutions-heading', y: 16, duration: .65 });
-    reveal('.solution-tile', { trigger: '.solutions-grid', y: 42, scale: .975, stagger: .075, duration: .82 });
+    // Mobile (uma coluna): cada card entra quando ele mesmo chega na tela.
+    if (window.matchMedia('(max-width: 680px)').matches) {
+      all('.solution-tile').forEach((tile) => reveal(tile, { trigger: tile, y: 42, scale: .975, duration: .82, start: 'top 90%' }));
+    } else {
+      reveal('.solution-tile', { trigger: '.solutions-grid', y: 42, scale: .975, stagger: .075, duration: .82 });
+    }
     reveal('.audience-heading .eyebrow', { trigger: '.audience-heading', y: 16, duration: .65 });
   };
 
@@ -539,10 +540,7 @@
       createInteractions(interactionController.signal);
       const removeMarquee = createMarquee();
       // O pin do público é criado ANTES de tudo que vem depois dele na página.
-      // No modo leve a cena fica sem pin/scrub: os cards apenas aparecem ao entrar na tela.
-      const removeAudienceScrollScene = lite
-        ? (reveal('.audience-people, .audience-motion-slot', { trigger: '.audience-collage', y: 28, stagger: .07, duration: .6 }), null)
-        : createAudienceScrollScene();
+      const removeAudienceScrollScene = createAudienceScrollScene();
       createSectionMotionBelow();
       ScrollTrigger.sort();
       return () => {

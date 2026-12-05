@@ -96,7 +96,7 @@ button,a,input,textarea,select{touch-action:manipulation}
 .brand-story{height:auto;min-height:0;position:relative;overflow:hidden;padding:0 0 96px}
 .brand-heading{z-index:3}
 .brand-heading h2{max-width:1010px}
-.brand-word{position:absolute;top:158px;left:50%;width:min(1800px,94vw);height:auto;transform:translateX(-50%);z-index:1;pointer-events:none;mix-blend-mode:lighten}
+.brand-word{position:absolute;top:158px;left:50%;width:min(1800px,94vw);height:auto;transform:translateX(-50%);z-index:1;pointer-events:none}
 .brand-word img{display:block;width:100%;height:auto;max-width:none}
 .container.trusted{display:flex;width:100%;max-width:none;flex-direction:column;align-items:center;padding-top:28px;text-align:center}
 .trusted h3{margin:0;font-size:68.9px;line-height:.907;letter-spacing:-2.5px;font-weight:700}

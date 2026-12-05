@@ -4,14 +4,29 @@
   const section = document.querySelector('.solutions');
   const container = section?.querySelector('.solutions-dot-field');
   const canvas = container?.querySelector('.dot-field__canvas');
-  const context = canvas?.getContext('2d', { alpha: true, desynchronized: true });
-
-  if (!section || !container || !canvas || !context) return;
+  if (!section || !container || !canvas) return;
 
   // Cores configuraveis pelo HTML: data-dot-color e data-glow-rgb (ex.: "236,78,1").
+  const dotColor = container.dataset.dotColor || '#ec4e01';
   const glowRgb = container.dataset.glowRgb || '236,78,1';
+
+  // Toque (sem cursor para a lente): a mesma grade de pontos desenhada em CSS.
+  // Evita um canvas do tamanho da secao inteira, que no Android chega a renderizar preto.
+  if (window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+    const hex = dotColor.replace('#', '');
+    const full = hex.length === 3 ? hex.split('').map(c => c + c).join('') : hex;
+    const [r, g, b] = [0, 2, 4].map(index => parseInt(full.slice(index, index + 2), 16));
+    container.style.setProperty('--dot-rgba', `rgba(${r},${g},${b},.55)`);
+    container.classList.add('dot-field--static');
+    canvas.remove();
+    return;
+  }
+
+  const context = canvas.getContext('2d', { alpha: true });
+  if (!context) return;
+
   const settings = {
-    color: container.dataset.dotColor || '#ec4e01',
+    color: dotColor,
     dotRadius: 0.6,
     dotSpacing: 14,
     cursorRadius: 230,

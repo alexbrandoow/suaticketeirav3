@@ -31,22 +31,26 @@ function fixture({ mobile = false, top = 1000 } = {}) {
   const card = element(), button = element(), copy = element();
   card.style.owner = card;
   card.querySelector = selector => selector === '.solution-toggle' ? button : copy;
-  const windowListeners = new Map();
-  const frames = [];
+  let observerCallback = null;
+  let observerOptions = null;
+  const observed = new Set();
   const window = {
-    innerHeight: 800,
     matchMedia: query => ({ matches: query.includes('reduced-motion') ? false : mobile, addEventListener() {} }),
-    addEventListener: (name, callback) => windowListeners.set(name, callback)
+    addEventListener() {},
+    IntersectionObserver: class {
+      constructor(callback, options) { observerCallback = callback; observerOptions = options; }
+      observe(target) { observed.add(target); }
+      unobserve(target) { observed.delete(target); }
+    }
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/solutions.js'), 'utf8'), {
     window,
-    document: { querySelectorAll: () => [card], documentElement: { clientHeight: 800 } },
-    requestAnimationFrame: callback => { frames.push(callback); return frames.length; },
+    IntersectionObserver: window.IntersectionObserver,
+    document: { querySelectorAll: () => [card] },
     CustomEvent: class { constructor(type) { this.type = type; } }
   });
-  const scroll = newTop => { card.top = newTop; windowListeners.get('scroll')?.(); while (frames.length) frames.shift()(); };
-  while (frames.length) frames.shift()();
-  return { card, button, copy, scroll };
+  const center = isIntersecting => observerCallback([{ target: card, isIntersecting }]);
+  return { card, button, copy, center, observed, options: () => observerOptions };
 }
 
 test('solution details follow hover and keyboard focus and close with Escape or blur', () => {
@@ -81,16 +85,21 @@ test('touch toggles details without relying on hover, and focus exit clears the 
   assert.equal(button.attrs['aria-expanded'], 'false');
 });
 
-test('on mobile the copy is revealed progressively as the card scrolls up', () => {
-  const { card, copy, scroll } = fixture({ mobile: true, top: 900 });
+test('on mobile the copy is revealed while the card sits at the center of the screen', () => {
+  const { card, copy, center, observed, options } = fixture({ mobile: true });
   assert.ok(card.classes.has('is-scroll-reveal'));
-  assert.equal(card.vars['--reveal'], '0.000');
-  assert.equal(copy.attrs['aria-hidden'], 'false');
-  scroll(520);
-  const mid = Number(card.vars['--reveal']);
-  assert.ok(mid > 0 && mid < 1);
-  assert.ok(Number(card.vars['--reveal']) > Number(card.vars['--reveal-text']));
-  scroll(300);
-  assert.equal(card.vars['--reveal'], '1.000');
-  assert.equal(card.vars['--reveal-text'], '1.000');
+  assert.ok(observed.has(card));
+  assert.equal(options().rootMargin, '-49% 0px -49% 0px', 'observa uma faixa fina no meio da tela');
+  assert.ok(!card.classes.has('is-revealed'));
+  assert.equal(copy.attrs['aria-hidden'], 'false', 'texto continua acessivel a leitores de tela');
+  center(true);
+  assert.ok(card.classes.has('is-revealed'));
+  center(false);
+  assert.ok(!card.classes.has('is-revealed'));
+});
+
+test('on desktop the cards are not observed for the center reveal', () => {
+  const { card, observed } = fixture();
+  assert.ok(!card.classes.has('is-scroll-reveal'));
+  assert.ok(!observed.has(card));
 });

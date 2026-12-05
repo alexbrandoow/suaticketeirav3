@@ -83,7 +83,7 @@ test('hero waits for preloader, boots once and does not replay when breakpoints 
     createSectionMotionAbove() {}, createInteractions() {}, createMarquee() {},
     createAudienceScrollScene() {}, createSectionMotionBelow() {}, createParallax() {},
     ScrollTrigger: { sort() {} }, queueMotionRefresh() {},
-    lite: false, reveal() {}
+    reveal() {}
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('  const boot ='), source.indexOf('  const destroy =')) + '\nthis.boot = boot;', context);

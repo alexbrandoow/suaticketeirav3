@@ -3,13 +3,13 @@
 
   const section = document.querySelector('.feedbacks');
   const canvas = section?.querySelector('.particles-canvas');
-  const context = canvas?.getContext('2d', { alpha: true, desynchronized: true });
+  const context = canvas?.getContext('2d', { alpha: true });
 
   if (!section || !canvas || !context) return;
 
   const settings = {
     color: '#ec4e01',
-    count: window.STPerf?.lite ? 80 : 200,
+    count: 200,
     speed: 0.1,
     glow: 0.5,
     twinkle: 0.3,

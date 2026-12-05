@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function fixture({ reduced = false, touch = false, native = false, failAnimationAt = -1, decode = false, deviceMemory } = {}) {
+function fixture({ reduced = false, touch = false, native = false, failAnimationAt = -1, decode = false, deviceMemory, userAgent } = {}) {
   let id = 0, time = 1, observer, reads = 0;
   const animations = [], elements = [], queries = new Map();
   class Element {
@@ -48,7 +48,7 @@ function fixture({ reduced = false, touch = false, native = false, failAnimation
   };
   const frames = new Map(), timers = new Map();
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/circular-carousel.js'), 'utf8'), {
-    document, window, performance: { now: () => time }, navigator: deviceMemory ? { deviceMemory } : undefined,
+    document, window, performance: { now: () => time }, navigator: deviceMemory || userAgent ? { deviceMemory, userAgent } : undefined,
     requestAnimationFrame: fn => { frames.set(++id, fn); return id; },
     cancelAnimationFrame: id => frames.delete(id),
     setTimeout: fn => { timers.set(++id, fn); return id; }, clearTimeout: id => timers.delete(id),
@@ -193,4 +193,15 @@ test('textures are requested only when the section approaches, desktop gets the 
 test('low-memory devices switch to the lite rendering mode', () => {
   assert.ok('lite' in fixture({ deviceMemory: 2 }).root.dataset);
   assert.ok(!('lite' in fixture({ deviceMemory: 8 }).root.dataset));
+});
+
+test('android fades whole faces instead of animating a shade layer inside each rounded frame', () => {
+  const f = fixture({ touch: true, native: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7)' });
+  assert.ok('fadeFaces' in f.root.dataset);
+  assert.equal(f.elements.filter(element => element.className === 'circular-carousel__shade').length, 0);
+  enterNativeCruise(f);
+  const faces = f.animations.slice(1);
+  assert.ok(faces.every(animation => animation.element.className === 'circular-carousel__tile'));
+  const opacities = faces.flatMap(animation => animation.keyframes.map(frame => frame.opacity));
+  assert.ok(Math.max(...opacities) <= 1 && Math.min(...opacities) >= .44, 'faces stay mostly opaque, fading with depth');
 });

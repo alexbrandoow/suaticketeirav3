@@ -21,6 +21,10 @@
   // Aparelhos com pouca memoria/CPU recebem a mesma cena, sem sombras caras.
   const nav = typeof navigator === 'undefined' ? {} : navigator;
   const lite = (nav.deviceMemory && nav.deviceMemory <= 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4);
+  // Android: a profundidade e aplicada na opacidade da propria face, sem a camada de sombra.
+  // Uma camada animada dentro de cada quadro arredondado obrigava o Chrome Android a criar
+  // 22 superficies com mascara a cada quadro do giro (a principal causa do travamento).
+  const fadeFaces = /Android/i.test(nav.userAgent || '');
   // WebP derivado dos originais (ASSETS/figma/N.png permanecem intactos): 720px no desktop, 560px no touch.
   const IMAGE_SIZE = touchDevice.matches ? 560 : 720;
 
@@ -70,6 +74,8 @@
     const cardRenderState = [];
     const cardShades = [];
     const depthAt = angle => DEPTH_FADE * Math.pow((1 - Math.cos(angle * TO_RAD)) / 2, 1.25);
+    // Valor de opacidade do alvo do escurecimento: a sombra (iOS/desktop) ou a face inteira (Android).
+    const fadeAt = angle => (fadeFaces ? 1 - depthAt(angle) : depthAt(angle));
 
     const tileData = Array.from({ length: TILES }, (_, index) => {
       const length = cardW / TILES;
@@ -116,10 +122,13 @@
         frame.appendChild(inner);
       }
 
-      const shade = document.createElement('div');
-      shade.className = 'circular-carousel__shade';
-      shades.push(shade);
-      frame.appendChild(shade);
+      if (fadeFaces) shades.push(tileElement);
+      else {
+        const shade = document.createElement('div');
+        shade.className = 'circular-carousel__shade';
+        shades.push(shade);
+        frame.appendChild(shade);
+      }
       tileElement.appendChild(frame);
       return tileElement;
     };
@@ -281,7 +290,7 @@
           card.style.transform = transform;
           previous.transform = transform;
         }
-        const depth = depthAt(wrap(base + state.angle)).toFixed(3);
+        const depth = fadeAt(wrap(base + state.angle)).toFixed(3);
         if (previous.depth !== depth) {
           // Opacity direto evita invalidar a arvore por uma variavel herdada.
           cardShades[index].forEach(shade => { shade.style.opacity = depth; });
@@ -315,7 +324,7 @@
         cardShades.forEach((shades, index) => {
           const keyframes = Array.from({ length: 73 }, (_, frame) => ({
             offset: frame / 72,
-            opacity: depthAt(index * step + baseAngle - frame * 5)
+            opacity: fadeAt(index * step + baseAngle - frame * 5)
           }));
           shades.forEach(shade => animations.push(shade.animate(keyframes, options)));
         });
@@ -557,6 +566,7 @@
     touchDevice.addEventListener?.('change', wake);
 
     if (lite) root.dataset.lite = '';
+    if (fadeFaces) root.dataset.fadeFaces = '';
     measure();
     render(performance.now());
     root.dataset.ready = '';

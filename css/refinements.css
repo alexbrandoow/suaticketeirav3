@@ -780,17 +780,14 @@
 .solution-toggle{display:none;position:absolute;z-index:2;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer}
 .solution-toggle:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 .solution-tile.is-interactive .solution-toggle{display:block}
-.solution-tile.is-interactive:not(.is-revealed):not(.is-scroll-reveal) .solution-media img{filter:none;transform:scale(1)}
-.solution-tile.is-interactive:not(.is-revealed):not(.is-scroll-reveal) .solution-copy p{max-height:0;margin-top:0;opacity:0}
-/* Mobile/touch: revelacao ligada a rolagem. */
+.solution-tile.is-interactive:not(.is-revealed) .solution-media img{filter:none;transform:scale(1)}
+.solution-tile.is-interactive:not(.is-revealed) .solution-copy p{max-height:0;margin-top:0;opacity:0}
+/* Mobile/touch: o texto revela quando o card esta no centro da tela (classe vinda de js/solutions.js).
+   Escurece a foto sem desfoque: transicao barata tambem no Android. */
 .solution-tile.is-scroll-reveal .solution-toggle{display:none}
-.solution-tile.is-scroll-reveal .solution-media img{
-  transition:none;transform:none;filter:brightness(calc(1 - .45 * var(--reveal,0)))
-}
-.solution-tile.is-scroll-reveal .solution-copy p{
-  transition:none;opacity:var(--reveal-text,0);
-  max-height:calc(12em * var(--reveal-text,0));margin-top:calc(12px * var(--reveal-text,0))
-}
+.solution-tile.is-scroll-reveal .solution-media img{transition:filter .45s ease,transform .6s ease}
+.solution-tile.is-scroll-reveal.is-revealed .solution-media img{filter:brightness(.45);transform:scale(1.04)}
+.solution-tile.is-scroll-reveal .solution-copy p{transition:max-height .45s ease,margin-top .45s ease,opacity .35s ease .08s}
 @media (max-width:1100px){
   .solution-tile{flex-basis:calc((100% - 2 * var(--gap)) / 3)}
 }
@@ -898,33 +895,11 @@
   .solutions--v2 .solutions-grid{width:min(1500px,calc(100% - 48px));margin-top:clamp(18px,3.6svh,40px)}
   .solution-tile{--tile:min(340px,calc((100cqw - 3 * var(--gap)) / 4),calc((100cqh - var(--gap)) / 2))}
 }
-/* ===== Modo leve (html.perf-lite, definido em js/preloader.js) =====
-   Aparelhos fracos: sem vidro desfocado e sem desfoque animado, que sao os efeitos mais caros na GPU. */
-html.perf-lite *,html.perf-lite *::before,html.perf-lite *::after{
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+/* Pontos do fundo de Solucoes em telas de toque: mesma grade do canvas (raio .6px, passo 15.2px), em CSS. */
+.dot-field--static{
+  background-image:radial-gradient(circle at center,var(--dot-rgba,rgba(0,0,0,.55)) .6px,transparent 1.1px);
+  background-size:15.2px 15.2px;background-position:center top
 }
-html.perf-lite .hero-actions .button-ghost,
-html.perf-lite .hero-features li,
-html.perf-lite .hero-note{background:rgba(24,24,26,.55)}
-html.perf-lite .process-card-image{filter:brightness(.58)}
-html.perf-lite .process-card-image.is-active{filter:none}
-html.perf-lite.hero-fallback .hero-visual{animation-name:hero-content-in-lite}
-@keyframes hero-content-in-lite{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
-html.perf-lite .solution-tile.is-revealed .solution-media img{filter:brightness(.42);transform:none}
-/* Telas de toque: sem barra de rolagem personalizada; volta a barra nativa sobreposta. */
-@media (hover:none),(pointer:coarse){
-  .scrollbar-thumb{display:none}
-  html{scrollbar-width:auto}
-  html::-webkit-scrollbar,body::-webkit-scrollbar{display:initial;width:auto;height:auto}
-}
-/* Video aguardando o primeiro toque (modo leve): botao de play sobre a capa. */
-.video-showcase{position:relative}
-.video-showcase.is-awaiting-play::after{
-  content:"";position:absolute;z-index:3;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;
-  background:#ec4e01 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E") 56% 50%/30px no-repeat;
-  box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none
-}
-.video-showcase.is-awaiting-play .video-controls{display:none}
 /* Rodape: frase com quebra automatica equilibrada. */
 .footer-grid>h2{text-wrap:balance}
 /* Rodape no tablet (681-1100px): frase ocupando a largura toda e 3 colunas embaixo. */
