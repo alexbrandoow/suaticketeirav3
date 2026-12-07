@@ -56,6 +56,7 @@
     const assetIndexes = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12];
     const items = assetIndexes.map((assetIndex) => ({
       src: `ASSETS/figma/carousel/${assetIndex}-${IMAGE_SIZE}.webp`,
+      full: `ASSETS/figma/carousel/${assetIndex}-720.webp`,
       alt: 'Tela da plataforma SuaTicketeira',
       zoom: assetIndex === 3 ? 1.16 : 1,
       offsetY: assetIndex === 3 ? -56 : 0
@@ -193,6 +194,7 @@
       measuredHeight: 0,
       wakeTimer: 0,
       cruise: null,
+      lightbox: false,
       nativeDisabled: false,
       cameraTransform: '',
       ringTransform: ''
@@ -306,7 +308,7 @@
     // responsavel pela entrada, pelo arraste e pela inercia, sem reduzir FPS.
     const startNativeCruise = (now) => {
       if (!touchDevice.matches || state.nativeDisabled || typeof ring.animate !== 'function') return false;
-      if (!state.introDone || state.dragging || state.hover || state.target !== null
+      if (!state.introDone || state.dragging || state.hover || state.lightbox || state.target !== null
         || reducedMotion.matches || now < state.holdUntil || state.pointerInside
         || Math.abs(state.velocity + SPEED) > .03 || Math.abs(state.yaw) + Math.abs(state.pitch) > .002) return false;
       const animations = [];
@@ -366,7 +368,7 @@
       if (!state.introStart) state.introStart = now;
       if (!state.introDone && now - state.introStart >= 1400) state.introDone = true;
 
-      const paused = state.hover || state.dragging || now < state.holdUntil || reducedMotion.matches;
+      const paused = state.hover || state.lightbox || state.dragging || now < state.holdUntil || reducedMotion.matches;
       const cruise = paused || !state.introDone ? 0 : -SPEED;
 
       if (state.dragging) {
@@ -410,7 +412,7 @@
       if (moving && state.visible && !document.hidden) state.raf = requestAnimationFrame(tick);
       else {
         state.last = 0;
-        if (state.visible && !document.hidden && !state.hover && !reducedMotion.matches && state.holdUntil > now) {
+        if (state.visible && !document.hidden && !state.hover && !state.lightbox && !reducedMotion.matches && state.holdUntil > now) {
           clearTimeout(state.wakeTimer);
           state.wakeTimer = setTimeout(wake, state.holdUntil - now + 16);
         }
@@ -492,6 +494,47 @@
     root.addEventListener('pointercancel', releasePointer);
     root.addEventListener('lostpointercapture', releasePointer);
 
+    // Celular: tocar numa imagem abre a imagem ampliada.
+    let lightbox = null;
+    let lastFocus = null;
+    const closeLightbox = () => {
+      if (!lightbox || lightbox.hidden) return;
+      lightbox.hidden = true;
+      document.documentElement.classList.remove('cc-lightbox-open');
+      state.lightbox = false;
+      state.holdUntil = performance.now() + 600;
+      lastFocus?.focus?.({ preventScroll: true });
+      wake();
+    };
+    const openLightbox = (index) => {
+      if (!lightbox) {
+        lightbox = document.createElement('div');
+        lightbox.className = 'cc-lightbox';
+        lightbox.hidden = true;
+        lightbox.setAttribute('role', 'dialog');
+        lightbox.setAttribute('aria-modal', 'true');
+        lightbox.setAttribute('aria-label', 'Imagem ampliada');
+        lightbox.innerHTML = '<button type="button" class="cc-lightbox__close" aria-label="Fechar imagem">&times;</button><img class="cc-lightbox__img" alt="" decoding="async">';
+        lightbox.addEventListener('click', (event) => {
+          if (event.target.closest('.cc-lightbox__img')) return;
+          closeLightbox();
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closeLightbox();
+        });
+        document.body.appendChild(lightbox);
+      }
+      const image = lightbox.querySelector('.cc-lightbox__img');
+      image.src = items[index].full;
+      image.alt = items[index].alt;
+      lastFocus = document.activeElement;
+      stopNativeCruise();
+      state.lightbox = true;
+      lightbox.hidden = false;
+      document.documentElement.classList.add('cc-lightbox-open');
+      lightbox.querySelector('.cc-lightbox__close').focus({ preventScroll: true });
+    };
+
     root.addEventListener('click', (event) => {
       if (state.moved) {
         state.moved = false;
@@ -500,6 +543,10 @@
       }
       const card = event.target.closest('[data-cc-index]');
       if (!card) return;
+      if (touchDevice.matches) {
+        openLightbox(Number(card.dataset.ccIndex));
+        return;
+      }
       stopNativeCruise();
       const index = Number(card.dataset.ccIndex);
       let target = -index * step;
