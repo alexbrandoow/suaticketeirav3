@@ -41,7 +41,7 @@ function prepare(checkOnly = false) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; object-src 'none'">
   <title>SuaTicketeira</title>
   <script src="../${navigationScript}" defer></script>
